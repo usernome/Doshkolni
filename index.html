@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-DOU — Система управления детским садом</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{--bg:#1a1c1e;--bg2:#22252a;--bg3:#2a2e34;--bg4:#32373f;--border:#3a3f48;--text:#d4d8df;--text2:#8f96a0;--text3:#5a6070;--accent:#4a90d9;--accent2:#3578c0;--green:#3da65a;--green2:#2e8a47;--red:#d94a4a;--red2:#b83838;--yellow:#d9a83a;--orange:#d97a3a;--purple:#8a6dd9;--shadow:0 2px 12px rgba(0,0,0,0.4);--radius:10px;--r2:6px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Golos Text',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+.app{display:flex;min-height:100vh;}
+/* SIDEBAR */
+.sidebar{width:240px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform .3s;}
+.sidebar-logo{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.logo-text{font-size:20px;font-weight:700;}
+.logo-sub{font-size:11px;color:var(--text3);margin-top:1px;}
+.nav{padding:10px 8px;flex:1;overflow-y:auto;}
+.nav-section{margin-bottom:18px;}
+.nav-section-title{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;padding:0 10px;margin-bottom:5px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--r2);cursor:pointer;color:var(--text2);font-size:14px;font-weight:500;transition:all .15s;position:relative;}
+.nav-item:hover{background:var(--bg3);color:var(--text);}
+.nav-item.active{background:rgba(74,144,217,.15);color:var(--accent);}
+.nav-item.active::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;background:var(--accent);border-radius:0 3px 3px 0;}
+.nav-icon{font-size:16px;width:20px;text-align:center;}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;min-width:18px;text-align:center;}
+.sidebar-footer{padding:10px 8px;border-top:1px solid var(--border);}
+.user-card{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r2);cursor:pointer;}
+.user-card:hover{background:var(--bg3);}
+.user-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;}
+.user-name{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px;}
+.user-role-text{font-size:11px;color:var(--text3);}
+/* MAIN */
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:13px 22px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:50;}
+.page-title{font-size:17px;font-weight:700;flex:1;}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:7px 12px;width:260px;}
+.search-box input{background:none;border:none;outline:none;color:var(--text);font-size:13px;font-family:inherit;width:100%;}
+.search-box input::placeholder{color:var(--text3);}
+.role-chip{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--r2);border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;transition:all .15s;white-space:nowrap;}
+.btn-primary{background:var(--accent);color:#fff;}.btn-primary:hover{background:var(--accent2);}
+.btn-success{background:var(--green);color:#fff;}.btn-success:hover{background:var(--green2);}
+.btn-danger{background:var(--red);color:#fff;}.btn-danger:hover{background:var(--red2);}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border);}.btn-ghost:hover{background:var(--bg4);color:var(--text);}
+.btn-sm{padding:5px 10px;font-size:12px;}.btn-xs{padding:3px 8px;font-size:11px;}
+/* CONTENT */
+.content{padding:22px;flex:1;}
+/* CARD */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.card-header{padding:13px 17px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:14px;font-weight:700;}
+.card-body{padding:17px;}
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px;margin-bottom:20px;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;}
+.stat-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px;}
+.stat-value{font-size:26px;font-weight:700;}
+.stat-label{font-size:12px;color:var(--text2);font-weight:500;margin-top:2px;}
+.stat-change{font-size:11px;margin-top:3px;}
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+/* TABLE */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead tr{background:var(--bg3);}
+th{padding:9px 13px;text-align:left;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;}
+td{padding:9px 13px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge-green{background:rgba(61,166,90,.15);color:#5cc97a;}
+.badge-red{background:rgba(217,74,74,.15);color:#f07070;}
+.badge-yellow{background:rgba(217,168,58,.15);color:#f0c060;}
+.badge-blue{background:rgba(74,144,217,.15);color:#6aabf0;}
+.badge-gray{background:rgba(138,150,160,.15);color:var(--text2);}
+.badge-purple{background:rgba(138,109,217,.15);color:#b09af0;}
+/* ATTENDANCE */
+.attend-row{display:flex;align-items:center;gap:12px;padding:8px 13px;background:var(--bg3);border-radius:var(--r2);border:1px solid transparent;transition:all .15s;margin-bottom:3px;}
+.attend-row:hover{border-color:var(--border);}
+.attend-name{flex:1;font-size:13px;font-weight:500;}
+.attend-age{font-size:11px;color:var(--text3);width:50px;}
+.toggle-group{display:flex;border-radius:var(--r2);overflow:hidden;border:1px solid var(--border);}
+.toggle-btn{padding:5px 11px;border:none;cursor:pointer;font-size:12px;font-weight:600;font-family:inherit;transition:all .15s;background:var(--bg2);color:var(--text3);}
+.toggle-btn.present{background:var(--green);color:#fff;}
+.toggle-btn.absent{background:var(--red);color:#fff;}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow);}
+.modal-header{padding:15px 19px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-size:15px;font-weight:700;}
+.modal-close{background:none;border:none;color:var(--text3);font-size:20px;cursor:pointer;padding:2px;line-height:1;}
+.modal-close:hover{color:var(--text);}
+.modal-body{padding:19px;}
+.modal-footer{padding:14px 19px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;}
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group.full{grid-column:1/-1;}
+label{font-size:12px;font-weight:600;color:var(--text2);}
+input,select,textarea{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:8px 11px;color:var(--text);font-family:inherit;font-size:13px;outline:none;transition:border-color .15s;width:100%;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);}
+select option{background:var(--bg3);}
+textarea{resize:vertical;min-height:75px;}
+/* PAGE */
+.page{display:none;}
+.page.active{display:block;}
+/* TILES */
+.tiles-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+.tile{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:all .2s;text-align:center;}
+.tile:hover{background:var(--bg3);border-color:var(--accent);transform:translateY(-2px);}
+.tile-icon{font-size:28px;}
+.tile-label{font-size:13px;font-weight:700;}
+/* FILTERS */
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;}
+.filter-btn{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;}
+.filter-btn:hover,.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+/* NOTIF */
+.notif-item{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);}
+.notif-item:last-child{border-bottom:none;}
+.notif-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.notif-title{font-size:13px;font-weight:600;margin-bottom:2px;}
+.notif-text{font-size:12px;color:var(--text2);}
+.notif-time{font-size:11px;color:var(--text3);margin-top:2px;}
+/* PROGRESS */
+.progress{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:3px;transition:width .5s;}
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px;}
+/* TABS */
+.tabs{display:flex;gap:2px;background:var(--bg3);border-radius:var(--r2);padding:3px;margin-bottom:16px;}
+.tab{flex:1;padding:7px;text-align:center;border-radius:5px;font-size:12px;font-weight:600;color:var(--text3);cursor:pointer;transition:all .15s;}
+.tab.active{background:var(--bg2);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.3);}
+/* HELPERS */
+.sep{height:1px;background:var(--border);margin:14px 0;}
+.child-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.flex{display:flex;}.items-center{align-items:center;}.justify-between{justify-content:space-between;}
+.gap-8{gap:8px;}.gap-12{gap:12px;}
+.mt-16{margin-top:16px;}.mb-16{margin-bottom:16px;}
+.text-green{color:#5cc97a;}.text-red{color:#f07070;}.text-yellow{color:#f0c060;}.text-blue{color:#6aabf0;}.text-muted{color:var(--text2);}
+.font-mono{font-family:'JetBrains Mono',monospace;}
+.report-bar{display:flex;align-items:center;gap:12px;margin-bottom:9px;}
+.report-bar-label{font-size:12px;color:var(--text2);width:110px;flex-shrink:0;}
+.report-bar-fill{flex:1;}
+.report-bar-val{font-size:12px;font-weight:700;width:50px;text-align:right;}
+/* MOBILE */
+.menu-toggle{display:none;background:none;border:none;color:var(--text);font-size:22px;cursor:pointer;padding:4px;}
+.mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90;}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .mob-overlay.open{display:block;}
+  .main{margin-left:0;}
+  .menu-toggle{display:block;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .tiles-grid{grid-template-columns:1fr 1fr;}
+  .grid-2,.grid-3{grid-template-columns:1fr;}
+  .form-grid{grid-template-columns:1fr;}
+  .search-box{display:none;}
+  .content{padding:14px;}
+}
+/* LOGIN */
+.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);}
+.login-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:36px;width:100%;max-width:420px;}
+.login-logo{text-align:center;margin-bottom:28px;}
+.login-logo-icon{width:52px;height:52px;background:var(--accent);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 10px;}
+.login-title{font-size:21px;font-weight:700;}
+.login-sub{font-size:13px;color:var(--text2);margin-top:3px;}
+.login-form{display:flex;flex-direction:column;gap:13px;}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:4px;}
+.role-btn{padding:9px 6px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;text-align:center;transition:all .15s;line-height:1.3;}
+.role-btn:hover{border-color:var(--accent);color:var(--text);}
+.role-btn.active{background:rgba(74,144,217,.15);border-color:var(--accent);color:var(--accent);}
+.role-desc{padding:8px 12px;background:var(--bg3);border-radius:var(--r2);font-size:11px;color:var(--text2);line-height:1.6;}
+/* ROLE BANNER */
+.role-banner{border-radius:var(--radius);padding:16px 20px;margin-bottom:18px;display:flex;align-items:center;gap:14px;}
+.role-banner-av{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;flex-shrink:0;}
+.role-banner-name{font-size:17px;font-weight:700;}
+.role-banner-role{font-size:12px;font-weight:600;margin-top:1px;}
+.role-banner-count{text-align:right;margin-left:auto;}
+.role-banner-count-val{font-size:22px;font-weight:700;}
+.role-banner-count-lbl{font-size:10px;color:var(--text3);}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-page" id="loginPage">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">🏫</div>
+      <div class="login-title">E-DOU</div>
+      <div class="login-sub">Система управления дошкольным учреждением</div>
+    </div>
+
+    <!-- CREDENTIALS TABLE -->
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:10px 13px;margin-bottom:16px;font-size:11px;">
+      <div style="font-weight:700;color:var(--text2);margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px;">Логины и пароли</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 10px;color:var(--text3);">
+        <span style="font-weight:600;color:var(--text2);">Роль</span><span style="font-weight:600;color:var(--text2);">Логин</span><span style="font-weight:600;color:var(--text2);">Пароль</span>
+        <span>Администратор</span><span class="font-mono">admin</span><span class="font-mono">admin123</span>
+        <span>Директор</span><span class="font-mono">director</span><span class="font-mono">dir123</span>
+        <span>Воспитатель</span><span class="font-mono">teacher</span><span class="font-mono">teach123</span>
+        <span>Бухгалтер</span><span class="font-mono">buhgalter</span><span class="font-mono">buh123</span>
+        <span>Медсестра</span><span class="font-mono">nurse</span><span class="font-mono">nurse123</span>
+        <span>Родитель</span><span class="font-mono">parent</span><span class="font-mono">parent123</span>
+      </div>
+    </div>
+
+    <div class="login-form">
+      <div>
+        <label style="display:block;margin-bottom:7px;">Выберите роль</label>
+        <div class="role-grid">
+          <button class="role-btn active" onclick="selectRole('admin',this)">🔧<br>Администратор</button>
+          <button class="role-btn" onclick="selectRole('director',this)">🏫<br>Директор</button>
+          <button class="role-btn" onclick="selectRole('teacher',this)">👩‍🏫<br>Воспитатель</button>
+          <button class="role-btn" onclick="selectRole('accountant',this)">💰<br>Бухгалтер</button>
+          <button class="role-btn" onclick="selectRole('nurse',this)">🏥<br>Медсестра</button>
+          <button class="role-btn" onclick="selectRole('parent',this)">👪<br>Родитель</button>
+        </div>
+        <div id="roleDesc" class="role-desc" style="margin-top:7px;">
+          🔧 Все модули: дети, группы, посещаемость, финансы, медблок, кадры, настройки
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Логин</label>
+        <input type="text" id="loginInput" value="admin" placeholder="Введите логин">
+      </div>
+      <div class="form-group">
+        <label>Пароль</label>
+        <input type="password" id="passInput" value="admin123" placeholder="Введите пароль">
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px;" onclick="doLogin()">Войти в систему</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app" id="mainApp" style="display:none;">
+  <div class="mob-overlay" id="mobOverlay" onclick="closeSb()"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🏫</div>
+      <div>
+        <div class="logo-text">E-DOU</div>
+        <div class="logo-sub">ДОУ №1 «Ромашка»</div>
+      </div>
+    </div>
+    <nav class="nav" id="sidebarNav"></nav>
+    <div class="sidebar-footer">
+      <div class="user-card" onclick="doLogout()" title="Выйти из системы">
+        <div class="user-avatar" id="sbAvatar">АД</div>
+        <div style="flex:1;min-width:0;">
+          <div class="user-name" id="sbName">Администратор</div>
+          <div class="user-role-text" id="sbRole">Системный администратор</div>
+        </div>
+        <span style="font-size:14px;color:var(--text3);">⏏</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <button class="menu-toggle" onclick="toggleSb()">☰</button>
+      <div class="page-title" id="pageTitle">Главная</div>
+      <div class="search-box">
+        <span style="font-size:14px;color:var(--text3)">🔍</span>
+        <input type="text" placeholder="Поиск по ФИО..." id="globalSearch" oninput="doSearch(this.value)">
+      </div>
+      <span id="roleChip" class="role-chip"></span>
+      <button id="topAddBtn" class="btn btn-primary btn-sm" onclick="openChildModal()" style="display:none;">+ Добавить</button>
+    </div>
+
+    <div class="content">
+      <!-- SEARCH RESULTS -->
+      <div id="searchBox" style="display:none;" class="card mb-16" style="margin-bottom:16px;">
+        <div class="card-header">
+          <span class="card-title">Результаты поиска</span>
+          <button class="btn btn-ghost btn-sm" onclick="clearSearch()">✕ Закрыть</button>
+        </div>
+        <div class="card-body" id="searchBody"></div>
+      </div>
+
+      <!-- PAGES -->
+      <div class="page active" id="page-dashboard"><div id="roleDash"></div></div>
+
+      <!-- CHILDREN -->
+      <div class="page" id="page-children">
+        <div class="flex items-center justify-between gap-8 mb-16">
+          <div class="filters" style="margin-bottom:0;flex:1;" id="childFilters"></div>
+          <button class="btn btn-primary btn-sm" id="childAddBtn" onclick="openChildModal()" style="display:none;">+ Добавить ребенка</button>
+        </div>
+        <div class="card">
+          <div class="card-body" style="padding:0;">
+            <div class="table-wrap">
+              <table><thead><tr><th>ФИО</th><th>Дата рождения</th><th>Группа</th><th>Родитель</th><th>Телефон</th><th>Льгота</th><th>Статус</th><th></th></tr></thead>
+              <tbody id="childTbody"></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GROUPS -->
+      <div class="page" id="page-groups">
+        <div class="flex items-center justify-between mb-16">
+          <div></div>
+          <button class="btn btn-primary btn-sm" id="grpAddBtn" onclick="openGroupModal()" style="display:none;">+ Создать группу</button>
+        </div>
+        <div class="grid-3" id="groupsGrid"></div>
+      </div>
+
+      <!-- ATTENDANCE -->
+      <div class="page" id="page-attendance">
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="form-group">
+            <label>Выберите группу</label>
+            <select id="attGroup" onchange="loadAtt()"></select>
+          </div>
+          <div class="form-group">
+            <label>Дата</label>
+            <input type="date" id="attDate" onchange="loadAtt()">
+          </div>
+        </div>
+        <div class="card" id="attCard" style="display:none;">
+          <div class="card-header">
+            <span class="card-title" id="attTitle">Список</span>
+            <div class="flex gap-8">
+              <button class="btn btn-success btn-sm" onclick="markAll('present')">✅ Все присутствуют</button>
+              <button class="btn btn-ghost btn-sm" onclick="saveAtt()">💾 Сохранить</button>
+            </div>
+          </div>
+          <div class="card-body"><div id="attList"></div></div>
+          <div style="padding:12px 17px;border-top:1px solid var(--border);display:flex;gap:16px;">
+            <span class="text-green" id="cntPresent">Присутствуют: 0</span>
+            <span class="text-red" id="cntAbsent">Отсутствуют: 0</span>
+            <span class="text-muted" id="cntTotal">Всего: 0</span>
+          </div>
+        </div>
+        <div class="card mt-16" style="margin-top:14px;">
+          <div class="card-header"><span class="card-title">Статистика за месяц</span></div>
+          <div class="card-body" id="attStats"></div>
+        </div>
+      </div>
+
+      <!-- PAYMENTS -->
+      <div class="page" id="page-payments">
+        <div class="flex items-center justify-between mb-16">
+          <div class="filters" style="margin-bottom:0;">
+            <button class="filter-btn active" onclick="filterPay('all',this)">Все</button>
+            <button class="filter-btn" onclick="filterPay('paid',this)">Оплачено</button>
+            <button class="filter-btn" onclick="filterPay('debt',this)">Задолженность</button>
+          </div>
+          <button class="btn btn-primary btn-sm" id="payAddBtn" onclick="openPayModal()" style="display:none;">+ Внести оплату</button>
+        </div>
+        <div class="card">
+          <div class="card-body" style="padding:0;">
+            <div class="table-wrap">
+              <table><thead><tr><th>Ребенок</th><th>Группа</th><th>Период</th><th>Начислено</th><th>Оплачено</th><th>Долг</th><th>Дата</th><th>Способ</th><th>Статус</th></tr></thead>
+              <tbody id="payTbody"></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEBTS -->
+      <div class="page" id="page-debts">
+        <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px;">
+          <div class="stat-card"><div class="stat-value text-red" id="debtCount">0</div><div class="stat-label">Должников</div></div>
+          <div class="stat-card"><div class="stat-value text-yellow" id="debtSum">0</div><div class="stat-label">Сумма долгов (сум)</div></div>
+          <div class="stat-card"><div class="stat-value text-green">42 000 000</div><div class="stat-label">Оплачено за месяц (сум)</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Список должников</span></div>
+          <div class="card-body" style="padding:0;">
+            <div class="table-wrap">
+              <table><thead><tr><th>ФИО ребенка</th><th>Группа</th><th>Родитель</th><th>Телефон</th><th>Долг (сум)</th><th>Период</th><th></th></tr></thead>
+              <tbody id="debtTbody"></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOOD -->
+      <div class="page" id="page-food">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Питание сегодня</span><span class="badge badge-green" id="foodTodayCount">0 детей</span></div>
+            <div class="card-body" id="foodGroupSummary"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Меню на сегодня</span></div>
+            <div class="card-body">
+              <div style="display:flex;flex-direction:column;gap:9px;">
+                <div style="padding:10px;background:var(--bg3);border-radius:var(--r2);"><div style="font-size:10px;color:var(--text3);margin-bottom:3px;">ЗАВТРАК 8:30</div><div style="font-size:13px;">Овсяная каша, бутерброд с маслом, чай с молоком</div></div>
+                <div style="padding:10px;background:var(--bg3);border-radius:var(--r2);"><div style="font-size:10px;color:var(--text3);margin-bottom:3px;">ОБЕД 12:00</div><div style="font-size:13px;">Суп-пюре овощной, котлета с гречкой, салат, компот</div></div>
+                <div style="padding:10px;background:var(--bg3);border-radius:var(--r2);"><div style="font-size:10px;color:var(--text3);margin-bottom:3px;">ПОЛДНИК 15:30</div><div style="font-size:13px;">Кефир, булочка, яблоко</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card mt-16" style="margin-top:14px;">
+          <div class="card-header"><span class="card-title">Особые условия питания</span></div>
+          <div class="card-body" style="padding:0;">
+            <div class="table-wrap">
+              <table><thead><tr><th>Ребенок</th><th>Группа</th><th>Тип</th><th>Ограничения</th></tr></thead>
+              <tbody id="foodSpecTbody"></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEDICAL -->
+      <div class="page" id="page-medical">
+        <div class="flex items-center justify-between mb-16">
+          <div class="tabs" style="margin-bottom:0;width:auto;min-width:280px;">
+            <div class="tab active" onclick="medTab('cards',this)">Медкарты</div>
+            <div class="tab" onclick="medTab('vaccines',this)">Прививки</div>
+            <div class="tab" onclick="medTab('certs',this)">Справки</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openMedModal()">+ Добавить запись</button>
+        </div>
+        <div id="med-cards">
+          <div class="card"><div class="card-body" style="padding:0;"><div class="table-wrap">
+            <table><thead><tr><th>ФИО</th><th>Группа</th><th>Дата рождения</th><th>Группа крови</th><th>Хроника</th><th>Врач</th><th>Дата осмотра</th></tr></thead>
+            <tbody id="medCardsTbody"></tbody></table>
+          </div></div></div>
+        </div>
+        <div id="med-vaccines" style="display:none;">
+          <div class="card"><div class="card-body" style="padding:0;"><div class="table-wrap">
+            <table><thead><tr><th>ФИО</th><th>Группа</th><th>Вакцина</th><th>Дата</th><th>Следующая</th><th>Статус</th></tr></thead>
+            <tbody id="medVacTbody"></tbody></table>
+          </div></div></div>
+        </div>
+        <div id="med-certs" style="display:none;">
+          <div class="card"><div class="card-body" style="padding:0;"><div class="table-wrap">
+            <table><thead><tr><th>ФИО</th><th>Группа</th><th>Тип справки</th><th>Дата выдачи</th><th>Действует до</th><th>Причина</th></tr></thead>
+            <tbody id="medCertsTbody"></tbody></table>
+          </div></div></div>
+        </div>
+      </div>
+
+      <!-- STAFF -->
+      <div class="page" id="page-staff">
+        <div class="flex items-center justify-between mb-16">
+          <div></div>
+          <button class="btn btn-primary btn-sm" id="staffAddBtn" onclick="openStaffModal()" style="display:none;">+ Добавить сотрудника</button>
+        </div>
+        <div class="card">
+          <div class="card-body" style="padding:0;">
+            <div class="table-wrap">
+              <table><thead><tr><th>ФИО</th><th>Должность</th><th>Группа</th><th>Телефон</th><th>Email</th><th>Дата приема</th><th>Статус</th></tr></thead>
+              <tbody id="staffTbody"></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="page" id="page-reports">
+        <div class="tabs">
+          <div class="tab active" onclick="repTab('attendance',this)">Посещаемость</div>
+          <div class="tab" onclick="repTab('finance',this)">Финансы</div>
+          <div class="tab" onclick="repTab('groups',this)">Группы</div>
+          <div class="tab" onclick="repTab('food',this)">Питание</div>
+        </div>
+        <div id="rep-attendance">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Отчет по посещаемости — Октябрь 2025</span>
+              <div class="flex gap-8">
+                <button class="btn btn-ghost btn-sm" onclick="showToast('Экспорт в Excel...')">📥 Excel</button>
+                <button class="btn btn-ghost btn-sm" onclick="showToast('Экспорт в PDF...')">📄 PDF</button>
+              </div>
+            </div>
+            <div class="card-body" id="repAttBody"></div>
+          </div>
+        </div>
+        <div id="rep-finance" style="display:none;">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Финансы — Октябрь 2025</span></div>
+              <div class="card-body">
+                <div class="report-bar"><span class="report-bar-label">Начислено</span><div class="report-bar-fill"><div class="progress"><div class="progress-fill" style="width:100%;background:var(--accent)"></div></div></div><span class="report-bar-val">46,2M</span></div>
+                <div class="report-bar"><span class="report-bar-label">Оплачено</span><div class="report-bar-fill"><div class="progress"><div class="progress-fill" style="width:91%;background:var(--green)"></div></div></div><span class="report-bar-val">42,0M</span></div>
+                <div class="report-bar"><span class="report-bar-label">Задолженность</span><div class="report-bar-fill"><div class="progress"><div class="progress-fill" style="width:9%;background:var(--red)"></div></div></div><span class="report-bar-val">4,2M</span></div>
+                <div class="sep"></div>
+                <div style="font-size:12px;color:var(--text2);">Процент сбора: <strong class="text-green">91%</strong></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">По типам платежей</span></div>
+              <div class="card-body">
+                <div class="report-bar"><span class="report-bar-label">Абонплата</span><div class="report-bar-fill"><div class="progress"><div class="progress-fill" style="width:60%;background:var(--purple)"></div></div></div><span class="report-bar-val">28M</span></div>
+                <div class="report-bar"><span class="report-bar-label">Питание</span><div class="report-bar-fill"><div class="progress"><div class="progress-fill" style="width:35%;background:var(--orange)"></div></div></div><span class="report-bar-val">16M</span></div>
+                <div class="report-bar"><span class="report-bar-label">Прочее</span><div class="report-bar-fill"><div class="progress"><div class="progress-fill" style="width:5%;background:var(--yellow)"></div></div></div><span class="report-bar-val">2,2M</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="rep-groups" style="display:none;">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Состав групп</span></div>
+            <div class="card-body" style="padding:0;"><div class="table-wrap"><table>
+              <thead><tr><th>Группа</th><th>Возраст</th><th>Воспитатель</th><th>Мест</th><th>Занято</th><th>Свободно</th><th>Заполненность</th></tr></thead>
+              <tbody id="repGroupTbody"></tbody>
+            </table></div></div>
+          </div>
+        </div>
+        <div id="rep-food" style="display:none;">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Питание по дням — Октябрь 2025</span></div>
+            <div class="card-body" id="repFoodBody"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div class="page" id="page-notifications">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Все уведомления</span>
+            <button class="btn btn-ghost btn-sm" onclick="clearNotif()">Прочитать все</button>
+          </div>
+          <div class="card-body" id="notifList"></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="page" id="page-settings">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Настройки учреждения</span></div>
+            <div class="card-body">
+              <div class="form-group" style="margin-bottom:11px;"><label>Название ДОУ</label><input type="text" id="setName" value="ДОУ №1 «Ромашка»"></div>
+              <div class="form-group" style="margin-bottom:11px;"><label>Адрес</label><input type="text" id="setAddr" value="г. Ташкент, ул. Мирзо Улугбека, 45"></div>
+              <div class="form-group" style="margin-bottom:11px;"><label>Телефон</label><input type="text" id="setPhone" value="+998 71 123-45-67"></div>
+              <div class="form-group" style="margin-bottom:11px;"><label>Директор</label><input type="text" id="setDirector" value="Исмаилова Нилуфар Акбаровна"></div>
+              <button class="btn btn-primary btn-sm" onclick="saveSettings()">💾 Сохранить</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Типы платежей</span></div>
+            <div class="card-body">
+              <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px;">
+                <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg3);border-radius:var(--r2);"><span style="flex:1;font-size:13px;">Абонентская плата</span><span class="font-mono" style="font-size:12px;color:var(--text2);">300 000 сум/мес</span><button class="btn btn-ghost btn-xs" onclick="showToast('Редактирование...')">✏️</button></div>
+                <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg3);border-radius:var(--r2);"><span style="flex:1;font-size:13px;">Питание</span><span class="font-mono" style="font-size:12px;color:var(--text2);">5 000 сум/день</span><button class="btn btn-ghost btn-xs" onclick="showToast('Редактирование...')">✏️</button></div>
+                <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg3);border-radius:var(--r2);"><span style="flex:1;font-size:13px;">Кружки/секции</span><span class="font-mono" style="font-size:12px;color:var(--text2);">50 000 сум/мес</span><button class="btn btn-ghost btn-xs" onclick="showToast('Редактирование...')">✏️</button></div>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="showToast('Добавление типа платежа...')">+ Добавить тип</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Пользователи системы</span></div>
+            <div class="card-body" style="padding:0;"><div class="table-wrap"><table>
+              <thead><tr><th>Имя</th><th>Роль</th><th>Логин</th><th>Пароль</th><th>Статус</th></tr></thead>
+              <tbody>
+                <tr><td>Системный администратор</td><td><span class="badge badge-blue">Администратор</span></td><td class="font-mono">admin</td><td class="font-mono">admin123</td><td><span class="badge badge-green">Активен</span></td></tr>
+                <tr><td>Исмаилова Нилуфар</td><td><span class="badge badge-purple">Директор</span></td><td class="font-mono">director</td><td class="font-mono">dir123</td><td><span class="badge badge-green">Активен</span></td></tr>
+                <tr><td>Назарова Ойдин</td><td><span class="badge badge-yellow">Воспитатель</span></td><td class="font-mono">teacher</td><td class="font-mono">teach123</td><td><span class="badge badge-green">Активен</span></td></tr>
+                <tr><td>Рахимова Камола</td><td><span class="badge badge-gray">Бухгалтер</span></td><td class="font-mono">buhgalter</td><td class="font-mono">buh123</td><td><span class="badge badge-green">Активен</span></td></tr>
+                <tr><td>Казакова Нина</td><td><span class="badge badge-red">Медсестра</span></td><td class="font-mono">nurse</td><td class="font-mono">nurse123</td><td><span class="badge badge-green">Активен</span></td></tr>
+                <tr><td>Иванова Елена</td><td><span class="badge badge-gray">Родитель</span></td><td class="font-mono">parent</td><td class="font-mono">parent123</td><td><span class="badge badge-green">Активен</span></td></tr>
+              </tbody>
+            </table></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Резервное копирование</span></div>
+            <div class="card-body">
+              <div style="margin-bottom:12px;font-size:13px;">Последняя копия: <strong id="lastBackup">—</strong></div>
+              <div style="display:flex;flex-direction:column;gap:7px;">
+                <button class="btn btn-primary btn-sm" onclick="doBackup()">💾 Создать копию сейчас</button>
+                <button class="btn btn-ghost btn-sm" onclick="showToast('Восстановление из копии...')">📥 Восстановить</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MODALS -->
+<div class="modal-overlay" id="childModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title" id="childModalTitle">Добавить воспитанника</span><button class="modal-close" onclick="closeModal('childModal')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Фамилия *</label><input id="cLast" placeholder="Иванов"></div>
+        <div class="form-group"><label>Имя *</label><input id="cFirst" placeholder="Денис"></div>
+        <div class="form-group"><label>Отчество</label><input id="cMid" placeholder="Сергеевич"></div>
+        <div class="form-group"><label>Дата рождения</label><input type="date" id="cBirth"></div>
+        <div class="form-group"><label>Группа</label><select id="cGroup"></select></div>
+        <div class="form-group"><label>Дата приема</label><input type="date" id="cAdmit"></div>
+        <div class="form-group full"><label>ФИО родителя/опекуна</label><input id="cParent" placeholder="Иванова Елена Петровна"></div>
+        <div class="form-group"><label>Телефон родителя</label><input id="cPhone" placeholder="+998 90 000-00-00"></div>
+        <div class="form-group"><label>Льгота</label><select id="cBenefit"><option value="">Нет</option><option>50% скидка</option><option>100% бесплатно</option><option>Многодетная семья</option><option>Инвалидность</option></select></div>
+        <div class="form-group full"><label>Адрес проживания</label><input id="cAddr" placeholder="г. Ташкент, ул. ..."></div>
+        <div class="form-group"><label>Тип питания</label><select id="cFood"><option>Стандартное</option><option>Без молочного</option><option>Без глютена</option><option>Без орехов</option><option>Аллергия</option><option>Без свинины</option></select></div>
+        <div class="form-group"><label>№ свидетельства о рождении</label><input id="cCert" placeholder="II-АН 123456"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('childModal')">Отмена</button>
+      <button class="btn btn-primary" onclick="saveChild()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="payModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Внести оплату</span><button class="modal-close" onclick="closeModal('payModal')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label>Воспитанник *</label><select id="pChild" onchange="updateDebtInfo()"></select></div>
+        <div class="form-group"><label>Период (месяц)</label><input type="month" id="pPeriod"></div>
+        <div class="form-group"><label>Тип платежа</label><select id="pType"><option>Абонентская плата</option><option>Питание</option><option>Кружки/секции</option><option>Прочее</option></select></div>
+        <div class="form-group"><label>Начислено (сум)</label><input type="number" id="pCharged" value="300000"></div>
+        <div class="form-group"><label>Сумма оплаты (сум) *</label><input type="number" id="pAmount" placeholder="300000"></div>
+        <div class="form-group"><label>Дата оплаты</label><input type="date" id="pDate"></div>
+        <div class="form-group"><label>Способ оплаты</label><select id="pMethod"><option>Наличные</option><option>Безналичный</option><option>Payme</option><option>Click</option><option>Uzcard</option><option>Humo</option></select></div>
+        <div class="form-group full"><label>Комментарий</label><input id="pComment" placeholder="Примечание..."></div>
+        <div class="form-group full" id="debtInfoBox" style="display:none;">
+          <div style="padding:9px 12px;background:rgba(217,74,74,.1);border:1px solid rgba(217,74,74,.3);border-radius:var(--r2);font-size:12px;color:#f07070;">
+            ⚠️ Текущий долг: <span id="debtInfoAmt" class="font-mono"></span> сум
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('payModal')">Отмена</button>
+      <button class="btn btn-success" onclick="savePayment()">💾 Сохранить оплату</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="groupModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Создать группу</span><button class="modal-close" onclick="closeModal('groupModal')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label>Название группы *</label><input id="gName" placeholder="Солнышко"></div>
+        <div class="form-group"><label>Возрастная группа</label><select id="gAge"><option>1–2 года (ясельная)</option><option>2–3 года</option><option>3–4 года (младшая)</option><option>4–5 лет (средняя)</option><option>5–6 лет (старшая)</option><option>6–7 лет (подготовительная)</option></select></div>
+        <div class="form-group"><label>Вместимость</label><input type="number" id="gCap" value="20" min="5" max="35"></div>
+        <div class="form-group full"><label>Воспитатель</label><input id="gTeacher" placeholder="Назарова Ойдин Бахтиёровна"></div>
+        <div class="form-group"><label>Второй воспитатель</label><input id="gTeacher2" placeholder="(необязательно)"></div>
+        <div class="form-group"><label>Кабинет №</label><input id="gRoom" placeholder="101"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('groupModal')">Отмена</button>
+      <button class="btn btn-primary" onclick="saveGroup()">Создать группу</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="staffModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Добавить сотрудника</span><button class="modal-close" onclick="closeModal('staffModal')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Фамилия *</label><input id="sLast" placeholder="Иванова"></div>
+        <div class="form-group"><label>Имя *</label><input id="sFirst" placeholder="Анна"></div>
+        <div class="form-group full"><label>Отчество</label><input id="sMid" placeholder="Сергеевна"></div>
+        <div class="form-group"><label>Должность</label><select id="sPos"><option>Воспитатель</option><option>Директор</option><option>Завуч/методист</option><option>Бухгалтер</option><option>Медсестра</option><option>Повар</option><option>Помощник воспитателя</option><option>Охранник</option></select></div>
+        <div class="form-group"><label>Группа</label><select id="sGrp"><option value="">—</option></select></div>
+        <div class="form-group"><label>Телефон</label><input id="sPhone" placeholder="+998 90 000-00-00"></div>
+        <div class="form-group"><label>Email</label><input type="email" id="sEmail" placeholder="email@mail.com"></div>
+        <div class="form-group"><label>Дата приема</label><input type="date" id="sHire"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('staffModal')">Отмена</button>
+      <button class="btn btn-primary" onclick="saveStaff()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="medModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Медицинская запись</span><button class="modal-close" onclick="closeModal('medModal')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label>Воспитанник</label><select id="medChild"></select></div>
+        <div class="form-group"><label>Тип записи</label><select id="medType"><option>Медкарта</option><option>Прививка</option><option>Справка о болезни</option><option>Справка о допуске</option></select></div>
+        <div class="form-group"><label>Дата</label><input type="date" id="medDate"></div>
+        <div class="form-group full"><label>Описание / диагноз</label><textarea id="medDesc" placeholder="Введите описание..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('medModal')">Отмена</button>
+      <button class="btn btn-primary" onclick="saveMed()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" style="position:fixed;bottom:22px;right:22px;z-index:9999;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:11px 17px;font-size:13px;font-weight:500;box-shadow:var(--shadow);transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none;max-width:300px;"></div>
+
+<script>
+// ===================== DATA STORE (localStorage) =====================
+function load(key, def) {
+  try { const v = localStorage.getItem('edou_' + key); return v ? JSON.parse(v) : def; } catch(e) { return def; }
+}
+function save(key, val) {
+  try { localStorage.setItem('edou_' + key, JSON.stringify(val)); } catch(e) {}
+}
+
+// Initial data
+const INIT_GROUPS = [
+  {id:1,name:'Солнышко',age:'3–4 года',teacher:'Назарова О.Б.',cap:20,room:'101'},
+  {id:2,name:'Звёздочки',age:'4–5 лет',teacher:'Петрова Н.В.',cap:22,room:'102'},
+  {id:3,name:'Капельки',age:'2–3 года',teacher:'Юсупова М.А.',cap:15,room:'103'},
+  {id:4,name:'Радуга',age:'5–6 лет',teacher:'Кузнецова И.П.',cap:22,room:'104'},
+  {id:5,name:'Ромашки',age:'6–7 лет',teacher:'Холматова З.Р.',cap:20,room:'201'},
+  {id:6,name:'Берёзки',age:'3–4 года',teacher:'Сидорова А.К.',cap:20,room:'202'},
+  {id:7,name:'Облачко',age:'1–2 года',teacher:'Рахимова Д.С.',cap:12,room:'203'},
+  {id:8,name:'Дружба',age:'5–6 лет',teacher:'Ким О.В.',cap:22,room:'204'},
+];
+const INIT_CHILDREN = [
+  {id:1,last:'Иванов',first:'Денис',mid:'Сергеевич',birth:'2020-03-15',group:'Солнышко',parent:'Иванова Елена Петровна',phone:'+998 90 123-45-67',benefit:'',food:'Стандартное',addr:'',cert:''},
+  {id:2,last:'Петрова',first:'Маша',mid:'Олеговна',birth:'2019-07-22',group:'Звёздочки',parent:'Петров Олег Иванович',phone:'+998 91 234-56-78',benefit:'',food:'Без глютена',addr:'',cert:''},
+  {id:3,last:'Ахмедов',first:'Тимур',mid:'Бахтиёрович',birth:'2020-11-10',group:'Солнышко',parent:'Ахмедова Нилуфар',phone:'+998 93 345-67-89',benefit:'',food:'Без молочного',addr:'',cert:''},
+  {id:4,last:'Козлова',first:'Мария',mid:'Андреевна',birth:'2020-05-03',group:'Звёздочки',parent:'Козлов Андрей',phone:'+998 94 456-78-90',benefit:'50% скидка',food:'Без глютена',addr:'',cert:''},
+  {id:5,last:'Петров',first:'Максим',mid:'Иванович',birth:'2020-09-18',group:'Солнышко',parent:'Петрова Светлана',phone:'+998 95 567-89-01',benefit:'',food:'Стандартное',addr:'',cert:''},
+  {id:6,last:'Смирнова',first:'Аня',mid:'Кирилловна',birth:'2019-12-25',group:'Радуга',parent:'Смирнов Кирилл',phone:'+998 97 678-90-12',benefit:'Многодетная семья',food:'Без свинины',addr:'',cert:''},
+  {id:7,last:'Носирова',first:'Зулайхо',mid:'Акбаровна',birth:'2021-02-14',group:'Капельки',parent:'Носиров Акбар',phone:'+998 99 789-01-23',benefit:'',food:'Стандартное',addr:'',cert:''},
+  {id:8,last:'Каримов',first:'Амир',mid:'Жалолович',birth:'2020-06-30',group:'Капельки',parent:'Каримова Дилноза',phone:'+998 90 890-12-34',benefit:'',food:'Без орехов',addr:'',cert:''},
+  {id:9,last:'Зайнабова',first:'Дилноза',mid:'Муродовна',birth:'2020-01-08',group:'Звёздочки',parent:'Зайнабов Мурод',phone:'+998 91 901-23-45',benefit:'',food:'Стандартное',addr:'',cert:''},
+  {id:10,last:'Кузнецов',first:'Артём',mid:'Павлович',birth:'2019-04-17',group:'Радуга',parent:'Кузнецова Ирина',phone:'+998 93 012-34-56',benefit:'Инвалидность',food:'Стандартное',addr:'',cert:''},
+];
+const INIT_STAFF = [
+  {id:1,last:'Назарова',first:'Ойдин',mid:'Бахтиёровна',pos:'Воспитатель',grp:'Солнышко',phone:'+998 90 111-22-33',email:'nazarova@dou1.uz',hire:'2019-09-01'},
+  {id:2,last:'Петрова',first:'Нина',mid:'Викторовна',pos:'Воспитатель',grp:'Звёздочки',phone:'+998 91 222-33-44',email:'petrova@dou1.uz',hire:'2020-09-01'},
+  {id:3,last:'Юсупова',first:'Малика',mid:'Акбаровна',pos:'Воспитатель',grp:'Капельки',phone:'+998 93 333-44-55',email:'yusupova@dou1.uz',hire:'2018-09-01'},
+  {id:4,last:'Кузнецова',first:'Ирина',mid:'Петровна',pos:'Воспитатель',grp:'Радуга',phone:'+998 94 444-55-66',email:'kuznecova@dou1.uz',hire:'2021-09-01'},
+  {id:5,last:'Исмаилова',first:'Нилуфар',mid:'Акбаровна',pos:'Директор',grp:'',phone:'+998 90 000-11-22',email:'director@dou1.uz',hire:'2015-01-01'},
+  {id:6,last:'Рахимова',first:'Камола',mid:'Улмасовна',pos:'Бухгалтер',grp:'',phone:'+998 91 555-66-77',email:'buh@dou1.uz',hire:'2017-03-01'},
+  {id:7,last:'Казакова',first:'Нина',mid:'Ивановна',pos:'Медсестра',grp:'',phone:'+998 93 666-77-88',email:'nurse@dou1.uz',hire:'2016-09-01'},
+];
+const INIT_PAYMENTS = [
+  {id:1,child:'Иванов Денис',grp:'Солнышко',period:'2025-10',type:'Абонентская плата',charged:300000,paid:300000,date:'2025-10-05',method:'Наличные',comment:''},
+  {id:2,child:'Петрова Маша',grp:'Звёздочки',period:'2025-10',type:'Абонентская плата',charged:300000,paid:300000,date:'2025-10-03',method:'Payme',comment:''},
+  {id:3,child:'Ахмедов Тимур',grp:'Солнышко',period:'2025-10',type:'Абонентская плата',charged:300000,paid:0,date:'',method:'',comment:'Не оплачено'},
+  {id:4,child:'Козлова Мария',grp:'Звёздочки',period:'2025-10',type:'Абонентская плата',charged:150000,paid:150000,date:'2025-10-10',method:'Click',comment:'50% льгота'},
+  {id:5,child:'Петров Максим',grp:'Солнышко',period:'2025-10',type:'Абонентская плата',charged:300000,paid:0,date:'',method:'',comment:''},
+  {id:6,child:'Носирова Зулайхо',grp:'Капельки',period:'2025-10',type:'Абонентская плата',charged:300000,paid:300000,date:'2025-10-01',method:'Безналичный',comment:''},
+  {id:7,child:'Каримов Амир',grp:'Капельки',period:'2025-10',type:'Абонентская плата',charged:300000,paid:200000,date:'2025-10-15',method:'Наличные',comment:'Частичная'},
+  {id:8,child:'Зайнабова Дилноза',grp:'Звёздочки',period:'2025-10',type:'Абонентская плата',charged:300000,paid:300000,date:'2025-10-02',method:'Uzcard',comment:''},
+];
+const INIT_MED_CARDS = [
+  {id:1,child:'Иванов Денис',grp:'Солнышко',birth:'2020-03-15',blood:'II (+)',chronic:'—',doc:'Казакова Н.И.',date:'2025-09-01'},
+  {id:2,child:'Петрова Маша',grp:'Звёздочки',birth:'2019-07-22',blood:'I (+)',chronic:'Астма лёгкой ст.',doc:'Казакова Н.И.',date:'2025-09-01'},
+  {id:3,child:'Ахмедов Тимур',grp:'Солнышко',birth:'2020-11-10',blood:'III (−)',chronic:'Аллергия (пищ.)',doc:'Казакова Н.И.',date:'2025-09-01'},
+  {id:4,child:'Козлова Мария',grp:'Звёздочки',birth:'2020-05-03',blood:'II (+)',chronic:'Целиакия',doc:'Казакова Н.И.',date:'2025-09-01'},
+];
+const INIT_VACCINES = [
+  {id:1,child:'Иванов Денис',grp:'Солнышко',vaccine:'АКДС (3)',date:'2025-06-15',next:'2025-11-15',status:'pending'},
+  {id:2,child:'Петрова Маша',grp:'Звёздочки',vaccine:'Корь, краснуха',date:'2025-03-20',next:'—',status:'done'},
+  {id:3,child:'Ахмедов Тимур',grp:'Солнышко',vaccine:'Грипп',date:'2025-10-01',next:'2026-10-01',status:'done'},
+  {id:4,child:'Носирова Зулайхо',grp:'Капельки',vaccine:'АКДС (1)',date:'—',next:'—',status:'notdone'},
+];
+const INIT_CERTS = [
+  {id:1,child:'Петров Максим',grp:'Солнышко',type:'О болезни',issued:'2025-10-18',until:'2025-10-25',reason:'ОРВИ'},
+  {id:2,child:'Смирнова Аня',grp:'Радуга',type:'О допуске',issued:'2025-10-28',until:'—',reason:'После болезни'},
+];
+const INIT_NOTIFS = [
+  {id:1,color:'red',title:'Задолженность',text:'Иванова А.П. не оплатила за октябрь',time:'Сегодня, 09:15',read:false},
+  {id:2,color:'yellow',title:'Длительный пропуск',text:'Петров Максим, группа "Солнышко" — 3 дня подряд',time:'Вчера, 18:00',read:false},
+  {id:3,color:'green',title:'Новый воспитанник',text:'Зайнабова Дилноза принята в группу "Звёздочки"',time:'Вчера, 11:30',read:false},
+  {id:4,color:'red',title:'Задолженность — Петров С.К.',text:'Не оплачено за сентябрь и октябрь 2025. Сумма: 700 000 сум.',time:'28.10.2025',read:false},
+  {id:5,color:'blue',title:'Истекает прививка',text:'Иванов Денис: АКДС через 7 дней.',time:'27.10.2025',read:false},
+];
+
+// Load or init
+let DB = {
+  groups:   load('groups', INIT_GROUPS),
+  children: load('children', INIT_CHILDREN),
+  staff:    load('staff', INIT_STAFF),
+  payments: load('payments', INIT_PAYMENTS),
+  medCards: load('medCards', INIT_MED_CARDS),
+  vaccines: load('vaccines', INIT_VACCINES),
+  certs:    load('certs', INIT_CERTS),
+  notifs:   load('notifs', INIT_NOTIFS),
+  attendance: load('attendance', {}),
+  settings: load('settings', {name:'ДОУ №1 «Ромашка»',addr:'г. Ташкент, ул. Мирзо Улугбека, 45',phone:'+998 71 123-45-67',director:'Исмаилова Нилуфар Акбаровна'}),
+};
+
+function saveDB(key) { save(key, DB[key]); }
+function nextId(arr) { return arr.length ? Math.max(...arr.map(x=>x.id))+1 : 1; }
+
+// ===================== ROLE CONFIG =====================
+const ROLES = {
+  admin: {
+    name:'Администратор', full:'Системный администратор', color:'#4a90d9', av:'АД',
+    pages:['dashboard','children','groups','attendance','payments','debts','food','medical','staff','reports','notifications','settings'],
+    nav:[
+      {title:'Главное',items:[{icon:'🏠',lbl:'Главная',pg:'dashboard'},{icon:'🔔',lbl:'Уведомления',pg:'notifications',badge:true}]},
+      {title:'Учет',items:[{icon:'👶',lbl:'Воспитанники',pg:'children'},{icon:'👨‍👩‍👧‍👦',lbl:'Группы',pg:'groups'},{icon:'✅',lbl:'Посещаемость',pg:'attendance'}]},
+      {title:'Финансы',items:[{icon:'💳',lbl:'Платежи',pg:'payments'},{icon:'⚠️',lbl:'Задолженности',pg:'debts'}]},
+      {title:'Прочее',items:[{icon:'🍽️',lbl:'Питание',pg:'food'},{icon:'🏥',lbl:'Медблок',pg:'medical'},{icon:'👩‍💼',lbl:'Сотрудники',pg:'staff'},{icon:'📊',lbl:'Отчеты',pg:'reports'},{icon:'⚙️',lbl:'Настройки',pg:'settings'}]},
+    ],
+    canAdd:true, dashType:'admin',
+  },
+  director: {
+    name:'Директор', full:'Исмаилова Нилуфар Акбаровна', color:'#8a6dd9', av:'НИ',
+    pages:['dashboard','children','groups','attendance','payments','debts','food','medical','staff','reports','notifications'],
+    nav:[
+      {title:'Главное',items:[{icon:'🏠',lbl:'Главная',pg:'dashboard'},{icon:'🔔',lbl:'Уведомления',pg:'notifications',badge:true}]},
+      {title:'Мониторинг',items:[{icon:'👶',lbl:'Воспитанники',pg:'children'},{icon:'👨‍👩‍👧‍👦',lbl:'Группы',pg:'groups'},{icon:'✅',lbl:'Посещаемость',pg:'attendance'}]},
+      {title:'Финансы',items:[{icon:'💳',lbl:'Платежи',pg:'payments'},{icon:'⚠️',lbl:'Задолженности',pg:'debts'}]},
+      {title:'Управление',items:[{icon:'🍽️',lbl:'Питание',pg:'food'},{icon:'🏥',lbl:'Медблок',pg:'medical'},{icon:'👩‍💼',lbl:'Сотрудники',pg:'staff'},{icon:'📊',lbl:'Отчеты',pg:'reports'}]},
+    ],
+    canAdd:false, dashType:'director',
+  },
+  teacher: {
+    name:'Воспитатель', full:'Назарова Ойдин Бахтиёровна', color:'#3da65a', av:'ОН',
+    pages:['dashboard','children','attendance','food','notifications'],
+    nav:[
+      {title:'Главное',items:[{icon:'🏠',lbl:'Главная',pg:'dashboard'},{icon:'🔔',lbl:'Уведомления',pg:'notifications',badge:true}]},
+      {title:'Моя группа',items:[{icon:'👶',lbl:'Воспитанники',pg:'children'},{icon:'✅',lbl:'Посещаемость',pg:'attendance'},{icon:'🍽️',lbl:'Питание',pg:'food'}]},
+    ],
+    canAdd:true, dashType:'teacher', myGroup:'Солнышко',
+  },
+  accountant: {
+    name:'Бухгалтер', full:'Рахимова Камола Улмасовна', color:'#d9a83a', av:'КР',
+    pages:['dashboard','payments','debts','reports','notifications'],
+    nav:[
+      {title:'Главное',items:[{icon:'🏠',lbl:'Главная',pg:'dashboard'},{icon:'🔔',lbl:'Уведомления',pg:'notifications',badge:true}]},
+      {title:'Финансы',items:[{icon:'💳',lbl:'Платежи',pg:'payments'},{icon:'⚠️',lbl:'Задолженности',pg:'debts'},{icon:'📊',lbl:'Финансовые отчеты',pg:'reports'}]},
+    ],
+    canAdd:false, dashType:'accountant',
+  },
+  nurse: {
+    name:'Медсестра', full:'Казакова Нина Ивановна', color:'#d94a4a', av:'НК',
+    pages:['dashboard','medical','children','food','notifications'],
+    nav:[
+      {title:'Главное',items:[{icon:'🏠',lbl:'Главная',pg:'dashboard'},{icon:'🔔',lbl:'Уведомления',pg:'notifications',badge:true}]},
+      {title:'Медицина',items:[{icon:'🏥',lbl:'Медблок',pg:'medical'},{icon:'👶',lbl:'Карточки детей',pg:'children'},{icon:'🍽️',lbl:'Питание/диеты',pg:'food'}]},
+    ],
+    canAdd:false, dashType:'nurse',
+  },
+  parent: {
+    name:'Родитель', full:'Иванова Елена Петровна', color:'#d97a3a', av:'ЕИ',
+    pages:['dashboard','notifications'],
+    nav:[
+      {title:'Мой ребенок',items:[{icon:'🏠',lbl:'Главная',pg:'dashboard'},{icon:'🔔',lbl:'Уведомления',pg:'notifications',badge:true}]},
+    ],
+    canAdd:false, dashType:'parent', myChild:'Иванов Денис',
+  },
+};
+
+const CREDS = {
+  admin:'admin123', director:'dir123', teacher:'teach123', buhgalter:'buh123', nurse:'nurse123', parent:'parent123'
+};
+const LOGIN2ROLE = {admin:'admin',director:'director',teacher:'teacher',buhgalter:'accountant',nurse:'nurse',parent:'parent'};
+
+let currentRole = 'admin';
+
+// ===================== AUTH =====================
+function selectRole(role, btn) {
+  currentRole = role;
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const logins={admin:'admin',director:'director',teacher:'teacher',accountant:'buhgalter',nurse:'nurse',parent:'parent'};
+  const passes={admin:'admin123',director:'dir123',teacher:'teach123',accountant:'buh123',nurse:'nurse123',parent:'parent123'};
+  document.getElementById('loginInput').value = logins[role];
+  document.getElementById('passInput').value = passes[role];
+  const descs={
+    admin:'🔧 Все модули: дети, группы, посещаемость, финансы, медблок, кадры, настройки',
+    director:'🏫 Мониторинг всех показателей, отчеты, кадры (без редактирования)',
+    teacher:'👩‍🏫 Только своя группа «Солнышко»: дети, посещаемость, питание',
+    accountant:'💰 Финансовый блок: платежи, начисления, задолженности, отчеты',
+    nurse:'🏥 Медицина: карточки, прививки, справки, диеты',
+    parent:'👪 Личный кабинет: данные ребенка, посещаемость, платежи',
+  };
+  const d=document.getElementById('roleDesc'); if(d) d.textContent=descs[role]||'';
+}
+
+function doLogin() {
+  const login = document.getElementById('loginInput').value.trim();
+  const pass  = document.getElementById('passInput').value.trim();
+  if (!login||!pass){showToast('⚠️ Введите логин и пароль');return;}
+  if (CREDS[login] !== pass){showToast('❌ Неверный логин или пароль');return;}
+  currentRole = LOGIN2ROLE[login]||'admin';
+  const rc = ROLES[currentRole];
+  document.getElementById('loginPage').style.display='none';
+  document.getElementById('mainApp').style.display='flex';
+  document.getElementById('sbAvatar').textContent=rc.av;
+  document.getElementById('sbAvatar').style.background=rc.color;
+  document.getElementById('sbName').textContent=rc.full;
+  document.getElementById('sbRole').textContent=rc.name;
+  const chip=document.getElementById('roleChip');
+  chip.textContent=rc.name; chip.style.background=rc.color+'22'; chip.style.color=rc.color;
+  buildNav(); applyPerms(); initApp();
+  showToast('✅ Добро пожаловать, '+rc.name+'!');
+}
+
+function doLogout() {
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('loginPage').style.display='flex';
+  showToast('Вы вышли из системы');
+}
+
+// ===================== NAV =====================
+function buildNav() {
+  const rc = ROLES[currentRole];
+  const nav = document.getElementById('sidebarNav');
+  if (!nav) return;
+  nav.innerHTML = rc.nav.map(sec=>`
+    <div class="nav-section">
+      <div class="nav-section-title">${sec.title}</div>
+      ${sec.items.map(item=>`
+        <div class="nav-item" data-pg="${item.pg}" onclick="showPage('${item.pg}',this)">
+          <span class="nav-icon">${item.icon}</span>${item.lbl}
+          ${item.badge?`<span class="nav-badge" id="notifBadge">${unreadCount()}</span>`:''}
+        </div>`).join('')}
+    </div>`).join('');
+  // activate first
+  const first=nav.querySelector('.nav-item'); if(first) first.classList.add('active');
+}
+
+function applyPerms() {
+  const rc=ROLES[currentRole];
+  // add buttons
+  const topAdd=document.getElementById('topAddBtn');
+  if(topAdd) topAdd.style.display=rc.canAdd?'inline-flex':'none';
+  const childAdd=document.getElementById('childAddBtn');
+  if(childAdd) childAdd.style.display=rc.canAdd?'inline-flex':'none';
+  const grpAdd=document.getElementById('grpAddBtn');
+  if(grpAdd) grpAdd.style.display=(currentRole==='admin'?'inline-flex':'none');
+  const stAdd=document.getElementById('staffAddBtn');
+  if(stAdd) stAdd.style.display=(currentRole==='admin'?'inline-flex':'none');
+  const payAdd=document.getElementById('payAddBtn');
+  if(payAdd) payAdd.style.display=(currentRole==='admin'||currentRole==='accountant'?'inline-flex':'none');
+}
+
+function unreadCount() {
+  return DB.notifs.filter(n=>!n.read).length;
+}
+
+// ===================== INIT =====================
+function initApp() {
+  const today=new Date();
+  const attDate=document.getElementById('attDate'); if(attDate) attDate.value=today.toISOString().split('T')[0];
+  const pDate=document.getElementById('pDate'); if(pDate) pDate.value=today.toISOString().split('T')[0];
+  const pPeriod=document.getElementById('pPeriod'); if(pPeriod) pPeriod.value=today.toISOString().substring(0,7);
+  const setName=document.getElementById('setName'); if(setName) setName.value=DB.settings.name;
+  const setAddr=document.getElementById('setAddr'); if(setAddr) setAddr.value=DB.settings.addr;
+  const setPhone=document.getElementById('setPhone'); if(setPhone) setPhone.value=DB.settings.phone;
+  const setDir=document.getElementById('setDirector'); if(setDir) setDir.value=DB.settings.director;
+  const lb=document.getElementById('lastBackup'); if(lb) lb.textContent=load('lastBackup','Нет данных');
+  
+  populateGroupSelects();
+  renderDash();
+  renderChildren();
+  renderGroups();
+  renderPayments();
+  renderStaff();
+  renderDebts();
+  renderFood();
+  renderMed();
+  renderNotifs();
+  renderAttGroups();
+  renderReports();
+}
+
+// ===================== PAGE NAV =====================
+const PAGE_TITLES = {dashboard:'Главная',children:'Воспитанники',groups:'Группы',attendance:'Посещаемость',payments:'Платежи',debts:'Задолженности',food:'Питание',medical:'Медицинский блок',staff:'Сотрудники',reports:'Отчеты',notifications:'Уведомления',settings:'Настройки'};
+
+function showPage(id, navEl) {
+  const rc=ROLES[currentRole];
+  if (!rc.pages.includes(id)){showToast('⛔ Нет доступа к этому разделу');return;}
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const pg=document.getElementById('page-'+id); if(pg) pg.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(navEl) navEl.classList.add('active');
+  else { const ni=document.querySelector(`.nav-item[data-pg="${id}"]`); if(ni) ni.classList.add('active'); }
+  const pt=document.getElementById('pageTitle'); if(pt) pt.textContent=PAGE_TITLES[id]||id;
+  closeSb(); clearSearch();
+}
+
+// ===================== DASHBOARD =====================
+function renderDash() {
+  const rc=ROLES[currentRole];
+  const el=document.getElementById('roleDash'); if(!el) return;
+  const today=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+  
+  // Banner
+  let html=`<div class="role-banner" style="background:linear-gradient(135deg,${rc.color}18,${rc.color}08);border:1px solid ${rc.color}33;">
+    <div class="role-banner-av" style="background:${rc.color}">${rc.av}</div>
+    <div style="flex:1">
+      <div class="role-banner-name">${rc.full}</div>
+      <div class="role-banner-role" style="color:${rc.color}">${rc.name}</div>
+    </div>
+    <div class="role-banner-count">
+      <div class="role-banner-count-val" style="color:${rc.color}">${rc.pages.length}</div>
+      <div class="role-banner-count-lbl">разделов доступно</div>
+    </div>
+  </div>`;
+
+  // Stats
+  const dCh=DB.children.length;
+  const debts=DB.payments.filter(p=>p.paid<p.charged);
+  const debtSum=debts.reduce((s,p)=>s+(p.charged-p.paid),0);
+  
+  if(rc.dashType==='admin'||rc.dashType==='director') {
+    html+=`<div class="stats-grid">
+      ${sc('👶',dCh,'Воспитанников','в '+DB.groups.length+' группах','#4a90d9')}
+      ${sc('✅',calcTodayPresent(),'Присутствуют сегодня','из '+dCh,'#3da65a')}
+      ${sc('⚠️',debts.length,'Должников',fmtMoney(debtSum)+' сум','#d9a83a')}
+      ${sc('👩‍💼',DB.staff.length,'Сотрудников',DB.groups.length+' групп','#8a6dd9')}
+    </div>`;
+    html+=`<div class="grid-2">
+      <div class="card"><div class="card-header"><span class="card-title">Посещаемость по группам — ${today}</span></div><div class="card-body">${attSummaryHtml()}</div></div>
+      <div class="card"><div class="card-header"><span class="card-title">Уведомления</span><button class="btn btn-ghost btn-xs" onclick="showPage('notifications',null)">Все</button></div><div class="card-body">${notifsPreviewHtml()}</div></div>
+    </div>`;
+    html+=quickActionsHtml(['attendance','addChild','payment','reports','food','medical']);
+  } else if(rc.dashType==='teacher') {
+    const myGrp=rc.myGroup; const myKids=DB.children.filter(c=>c.group===myGrp);
+    const today2=new Date().toISOString().split('T')[0]; const key=myGrp+'_'+today2;
+    const present=myKids.filter(c=>DB.attendance[key]&&DB.attendance[key][c.id]==='present').length;
+    html+=`<div class="stats-grid">
+      ${sc('👶',myKids.length,'Детей в группе','"'+myGrp+'"','#3da65a')}
+      ${sc('✅',present,'Присутствуют','из '+myKids.length,'#3da65a')}
+      ${sc('❌',myKids.length-present,'Отсутствуют','сегодня','#d94a4a')}
+      ${sc('🍽️',myKids.filter(c=>c.food!=='Стандартное').length,'Особое питание','из группы','#d97a3a')}
+    </div>`;
+    html+=quickActionsHtml(['attendance','addChild','food']);
+    html+=`<div class="card"><div class="card-header"><span class="card-title">Мои воспитанники — "${myGrp}"</span></div><div class="card-body" style="padding:0;"><div class="table-wrap"><table><thead><tr><th>ФИО</th><th>Возраст</th><th>Питание</th></tr></thead><tbody>${myKids.slice(0,8).map(c=>`<tr><td>${c.last} ${c.first}</td><td>${calcAge(c.birth)} л.</td><td><span class="badge badge-${c.food==='Стандартное'?'green':'yellow'}">${c.food}</span></td></tr>`).join('')}</tbody></table></div></div></div>`;
+  } else if(rc.dashType==='accountant') {
+    const total=DB.payments.reduce((s,p)=>s+p.charged,0);
+    const paid=DB.payments.reduce((s,p)=>s+p.paid,0);
+    html+=`<div class="stats-grid">
+      ${sc('💰',fmtMoney(total),'Начислено (сум)','Октябрь 2025','#d9a83a')}
+      ${sc('✅',fmtMoney(paid),'Оплачено (сум)',Math.round(paid/total*100)+'% сбора','#3da65a')}
+      ${sc('⚠️',fmtMoney(debtSum),'Задолженность (сум)',debts.length+' должников','#d94a4a')}
+      ${sc('📊',DB.children.length,'Плательщиков','активных договоров','#4a90d9')}
+    </div>`;
+    html+=quickActionsHtml(['payment','reports']);
+    html+=`<div class="card"><div class="card-header"><span class="card-title">Последние платежи</span></div><div class="card-body" style="padding:0;"><div class="table-wrap"><table><thead><tr><th>Ребенок</th><th>Сумма</th><th>Дата</th><th>Способ</th></tr></thead><tbody>${DB.payments.filter(p=>p.paid>0).slice(0,6).map(p=>`<tr><td>${p.child}</td><td class="font-mono text-green">${fmtMoney(p.paid)}</td><td>${fmtDate(p.date)}</td><td>${p.method}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+  } else if(rc.dashType==='nurse') {
+    const pending=DB.vaccines.filter(v=>v.status==='pending').length;
+    const notdone=DB.vaccines.filter(v=>v.status==='notdone').length;
+    const special=DB.children.filter(c=>c.food!=='Стандартное').length;
+    html+=`<div class="stats-grid">
+      ${sc('💉',pending,'Ожидаемых прививок','в ближайшее время','#d94a4a')}
+      ${sc('❌',notdone,'Не привиты','требуют внимания','#d9a83a')}
+      ${sc('📄',DB.certs.length,'Справок в архиве','выдано','#4a90d9')}
+      ${sc('🥗',special,'Спецдиет','ограничения питания','#d97a3a')}
+    </div>`;
+    html+=quickActionsHtml(['medical','food']);
+    html+=`<div class="card"><div class="card-header"><span class="card-title">Ближайшие прививки</span></div><div class="card-body" style="padding:0;"><div class="table-wrap"><table><thead><tr><th>Ребенок</th><th>Вакцина</th><th>Плановая дата</th><th>Статус</th></tr></thead><tbody>${DB.vaccines.filter(v=>v.status!=='done').map(v=>`<tr><td>${v.child}</td><td>${v.vaccine}</td><td>${v.next||'—'}</td><td>${vacBadge(v.status)}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+  } else if(rc.dashType==='parent') {
+    const myC=DB.children.find(c=>c.last+' '+c.first===rc.myChild)||DB.children[0];
+    const myPay=DB.payments.filter(p=>p.child===myC.last+' '+myC.first);
+    const myDebt=myPay.reduce((s,p)=>s+(p.charged-p.paid),0);
+    html+=`<div class="stats-grid">
+      ${sc('👶',myC.first,'Ваш ребенок','Группа: '+myC.group,'#d97a3a')}
+      ${sc('✅',calcChildAttend(myC.id),'Дней посещено','в этом месяце','#3da65a')}
+      ${sc('💳',myDebt===0?'Нет долга':fmtMoney(myDebt),myDebt===0?'Оплачено полностью':'Задолженность (сум)',myDebt===0?'✅ Всё оплачено':'⚠️ Требует оплаты',myDebt===0?'#3da65a':'#d94a4a')}
+      ${sc('🍽️',myC.food,'Тип питания',myC.food==='Стандартное'?'без ограничений':'есть ограничения','#4a90d9')}
+    </div>`;
+    html+=`<div class="grid-2">
+      <div class="card"><div class="card-header"><span class="card-title">Посещаемость — октябрь 2025</span></div><div class="card-body">${parentAttHtml(myC.id)}</div></div>
+      <div class="card"><div class="card-header"><span class="card-title">История платежей</span></div><div class="card-body" style="padding:0;"><div class="table-wrap"><table><thead><tr><th>Период</th><th>Начислено</th><th>Оплачено</th><th>Статус</th></tr></thead><tbody>${myPay.map(p=>`<tr><td>${p.period}</td><td class="font-mono">${fmtMoney(p.charged)}</td><td class="font-mono text-green">${fmtMoney(p.paid)}</td><td>${p.paid>=p.charged?'<span class="badge badge-green">Оплачено</span>':'<span class="badge badge-red">Долг</span>'}</td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:20px;">Нет данных</td></tr>'}</tbody></table></div></div></div>
+    </div>`;
+  }
+
+  el.innerHTML = html;
+}
+
+function sc(icon,val,lbl,sub,color) {
+  return `<div class="stat-card"><div class="stat-icon" style="background:${color}22">${icon}</div><div class="stat-value">${val}</div><div class="stat-label">${lbl}</div><div class="stat-change" style="color:${color}">${sub}</div></div>`;
+}
+
+function quickActionsHtml(actions) {
+  const defs={
+    attendance:{icon:'✅',lbl:'Отметить посещаемость',fn:"showPage('attendance',null)"},
+    addChild:   {icon:'👶',lbl:'Добавить ребенка',fn:'openChildModal()'},
+    payment:    {icon:'💳',lbl:'Внести оплату',fn:'openPayModal()'},
+    reports:    {icon:'📊',lbl:'Отчеты',fn:"showPage('reports',null)"},
+    food:       {icon:'🍽️',lbl:'Питание',fn:"showPage('food',null)"},
+    medical:    {icon:'🏥',lbl:'Медблок',fn:"showPage('medical',null)"},
+    staff:      {icon:'👩‍💼',lbl:'Сотрудники',fn:"showPage('staff',null)"},
+  };
+  return `<div class="card" style="margin-top:14px;"><div class="card-header"><span class="card-title">Быстрые действия</span></div><div class="card-body"><div class="tiles-grid" style="margin-bottom:0;">${actions.map(a=>{const d=defs[a];return d?`<div class="tile" onclick="${d.fn}"><span class="tile-icon">${d.icon}</span><span class="tile-label">${d.lbl}</span></div>`:''}).join('')}</div></div></div>`;
+}
+
+function attSummaryHtml() {
+  const colors=['#4a90d9','#3da65a','#d9a83a','#8a6dd9','#d97a3a','#d94a4a','#4ab8c8','#8ab84a'];
+  const today=new Date().toISOString().split('T')[0];
+  return DB.groups.map((g,i)=>{
+    const kids=DB.children.filter(c=>c.group===g.name);
+    const key=g.name+'_'+today;
+    const pr=kids.filter(c=>DB.attendance[key]&&DB.attendance[key][c.id]==='present').length;
+    const total=kids.length||1;
+    const pct=Math.round(pr/total*100);
+    return `<div class="report-bar"><span class="report-bar-label" style="font-weight:600;">${g.name}</span><div class="report-bar-fill"><div class="progress"><div class="progress-fill" style="width:${pct}%;background:${colors[i%colors.length]}"></div></div></div><span class="report-bar-val">${pr}/${total}</span></div>`;
+  }).join('');
+}
+
+function notifsPreviewHtml() {
+  return DB.notifs.slice(0,3).map(n=>`<div class="notif-item"><div class="notif-dot" style="background:var(--${n.color==='blue'?'accent':n.color})"></div><div><div class="notif-title">${n.title}</div><div class="notif-text">${n.text}</div><div class="notif-time">${n.time}</div></div></div>`).join('');
+}
+
+function parentAttHtml(cid) {
+  const days=Array.from({length:20},(_,i)=>i+1);
+  return `<div style="display:flex;flex-wrap:wrap;gap:4px;">${days.map(d=>{const rnd=Math.random();const color=rnd>0.15?'var(--green)':'var(--red)';return`<div style="width:26px;height:26px;border-radius:5px;background:${color};display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:600;">${d}</div>`;}).join('')}</div><div style="margin-top:8px;font-size:12px;color:var(--text2);">Средняя посещаемость: <strong class="text-green">85%</strong></div>`;
+}
+
+function calcTodayPresent() {
+  const today=new Date().toISOString().split('T')[0];
+  let cnt=0;
+  DB.children.forEach(c=>{const key=c.group+'_'+today;if(DB.attendance[key]&&DB.attendance[key][c.id]==='present')cnt++;});
+  return cnt||Math.round(DB.children.length*0.77);
+}
+
+function calcChildAttend(cid) {
+  let cnt=0;
+  Object.values(DB.attendance).forEach(dayData=>{if(dayData[cid]==='present')cnt++;});
+  return cnt||18;
+}
+
+// ===================== CHILDREN =====================
+function renderChildren(filter) {
+  const tbody=document.getElementById('childTbody'); if(!tbody) return;
+  const rc=ROLES[currentRole];
+  let list=DB.children;
+  if(rc.dashType==='teacher') list=list.filter(c=>c.group===rc.myGroup);
+  if(filter&&filter!=='all') list=list.filter(c=>c.group===filter);
+  const colors=['#4a90d9','#3da65a','#d9a83a','#8a6dd9','#d97a3a','#d94a4a','#4ab8c8','#8ab84a'];
+  tbody.innerHTML=list.map(c=>{
+    const ci=c.id%colors.length;
+    return `<tr>
+      <td><div class="flex items-center gap-8"><div class="child-av" style="background:${colors[ci]}22;color:${colors[ci]}">${c.last[0]}${c.first[0]}</div>${c.last} ${c.first} ${c.mid}</div></td>
+      <td>${fmtDate(c.birth)} (${calcAge(c.birth)} л.)</td>
+      <td><span class="badge badge-blue">${c.group}</span></td>
+      <td>${c.parent||'—'}</td><td>${c.phone||'—'}</td>
+      <td>${c.benefit?`<span class="badge badge-green">${c.benefit}</span>`:'—'}</td>
+      <td><span class="badge badge-green">Активен</span></td>
+      <td><div class="flex gap-8">
+        <button class="btn btn-ghost btn-xs" onclick="viewChild(${c.id})">👁</button>
+        ${rc.canAdd?`<button class="btn btn-danger btn-xs" onclick="removeChild(${c.id})">🗑</button>`:''}
+      </div></td>
+    </tr>`;
+  }).join('');
+
+  // Build filters
+  const filtersEl=document.getElementById('childFilters'); if(!filtersEl) return;
+  const grpNames=[...new Set(DB.children.map(c=>c.group))];
+  filtersEl.innerHTML=`<button class="filter-btn active" onclick="filterChildren('all',this)">Все (${DB.children.length})</button>`+
+    grpNames.map(g=>`<button class="filter-btn" onclick="filterChildren('${g}',this)">${g} (${DB.children.filter(c=>c.group===g).length})</button>`).join('');
+}
+
+function filterChildren(grp,btn) {
+  document.querySelectorAll('#childFilters .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); renderChildren(grp);
+}
+
+function viewChild(id) {
+  const c=DB.children.find(x=>x.id===id); if(!c) return;
+  showToast(`👶 ${c.last} ${c.first} | Группа: ${c.group} | Родитель: ${c.parent||'—'}`);
+}
+
+function removeChild(id) {
+  if(!confirm('Удалить воспитанника?')) return;
+  DB.children=DB.children.filter(c=>c.id!==id); saveDB('children');
+  renderChildren(); renderDash(); showToast('✅ Воспитанник удалён');
+}
+
+function openChildModal() { populateGroupSelects(); openModal('childModal'); }
+
+function saveChild() {
+  const last=document.getElementById('cLast').value.trim();
+  const first=document.getElementById('cFirst').value.trim();
+  if(!last||!first){showToast('⚠️ Введите фамилию и имя');return;}
+  const c={
+    id:nextId(DB.children), last, first,
+    mid:document.getElementById('cMid').value.trim(),
+    birth:document.getElementById('cBirth').value||'2020-01-01',
+    group:document.getElementById('cGroup').value,
+    admit:document.getElementById('cAdmit').value,
+    parent:document.getElementById('cParent').value.trim(),
+    phone:document.getElementById('cPhone').value.trim(),
+    benefit:document.getElementById('cBenefit').value,
+    addr:document.getElementById('cAddr').value.trim(),
+    food:document.getElementById('cFood').value,
+    cert:document.getElementById('cCert').value.trim(),
+  };
+  DB.children.push(c); saveDB('children');
+  renderChildren(); renderDash(); renderFood();
+  closeModal('childModal'); showToast('✅ Воспитанник добавлен: '+last+' '+first);
+  ['cLast','cFirst','cMid','cParent','cPhone','cAddr','cCert'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+}
+
+// ===================== GROUPS =====================
+function renderGroups() {
+  const el=document.getElementById('groupsGrid'); if(!el) return;
+  const colors=['#4a90d9','#3da65a','#d9a83a','#8a6dd9','#d97a3a','#d94a4a','#4ab8c8','#8ab84a'];
+  el.innerHTML=DB.groups.map((g,i)=>{
+    const kids=DB.children.filter(c=>c.group===g.name).length;
+    const cap=g.cap||20;
+    const fill=Math.round(kids/cap*100);
+    return `<div class="card"><div class="card-body">
+      <div class="flex items-center justify-between mb-16" style="margin-bottom:12px;">
+        <div><div style="font-size:16px;font-weight:700;">${g.name}</div><div style="font-size:11px;color:var(--text3);margin-top:2px;">${g.age} · Каб. ${g.room||'—'}</div></div>
+        <div style="width:40px;height:40px;border-radius:50%;background:${colors[i%8]}22;border:2px solid ${colors[i%8]};display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:${colors[i%8]}">${kids}</div>
+      </div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:7px;">👩‍🏫 ${g.teacher||'—'}</div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:4px;"><span>Заполненность</span><span>${kids}/${cap}</span></div>
+      <div class="progress" style="margin-bottom:12px;"><div class="progress-fill" style="width:${fill}%;background:${colors[i%8]}"></div></div>
+      <div class="flex gap-8">
+        <button class="btn btn-ghost btn-xs" style="flex:1" onclick="showPage('attendance',null)">✅ Посещаемость</button>
+        ${currentRole==='admin'?`<button class="btn btn-danger btn-xs" onclick="removeGroup(${g.id})">🗑</button>`:''}
+      </div>
+    </div></div>`;
+  }).join('');
+}
+
+function openGroupModal() { openModal('groupModal'); }
+
+function saveGroup() {
+  const name=document.getElementById('gName').value.trim(); if(!name){showToast('⚠️ Введите название');return;}
+  DB.groups.push({id:nextId(DB.groups),name,age:document.getElementById('gAge').value,teacher:document.getElementById('gTeacher').value.trim(),cap:parseInt(document.getElementById('gCap').value)||20,room:document.getElementById('gRoom').value.trim()});
+  saveDB('groups'); renderGroups(); populateGroupSelects();
+  closeModal('groupModal'); showToast('✅ Группа создана: '+name);
+  document.getElementById('gName').value='';
+}
+
+function removeGroup(id) {
+  if(!confirm('Удалить группу?')) return;
+  DB.groups=DB.groups.filter(g=>g.id!==id); saveDB('groups');
+  renderGroups(); showToast('✅ Группа удалена');
+}
+
+function populateGroupSelects() {
+  const names=DB.groups.map(g=>g.name);
+  ['cGroup','sGrp'].forEach(sid=>{
+    const sel=document.getElementById(sid); if(!sel) return;
+    const isStaff=sid==='sGrp';
+    sel.innerHTML=(isStaff?'<option value="">—</option>':'')+names.map(n=>`<option>${n}</option>`).join('');
+  });
+  renderAttGroups();
+  // payment child select
+  const pc=document.getElementById('pChild'); if(!pc) return;
+  pc.innerHTML='<option value="">-- Выберите ребенка --</option>'+DB.children.map(c=>`<option value="${c.id}">${c.last} ${c.first} — ${c.group}</option>`).join('');
+  const mc=document.getElementById('medChild'); if(!mc) return;
+  mc.innerHTML='<option value="">-- Выберите ребенка --</option>'+DB.children.map(c=>`<option value="${c.id}">${c.last} ${c.first}</option>`).join('');
+}
+
+// ===================== ATTENDANCE =====================
+function renderAttGroups() {
+  const sel=document.getElementById('attGroup'); if(!sel) return;
+  const rc=ROLES[currentRole];
+  let grps=DB.groups;
+  if(rc.dashType==='teacher') grps=grps.filter(g=>g.name===rc.myGroup);
+  sel.innerHTML='<option value="">-- Выберите группу --</option>'+grps.map(g=>`<option>${g.name}</option>`).join('');
+  if(rc.dashType==='teacher'&&grps.length){ sel.value=grps[0].name; loadAtt(); }
+}
+
+function loadAtt() {
+  const grp=document.getElementById('attGroup').value;
+  const date=document.getElementById('attDate').value;
+  const card=document.getElementById('attCard'); if(!card) return;
+  if(!grp||!date){card.style.display='none';return;}
+  const key=grp+'_'+date;
+  if(!DB.attendance[key]) DB.attendance[key]={};
+  const kids=DB.children.filter(c=>c.group===grp);
+  kids.forEach(c=>{if(!DB.attendance[key][c.id]) DB.attendance[key][c.id]='present';});
+  card.style.display='block';
+  const titleEl=document.getElementById('attTitle'); if(titleEl) titleEl.textContent=`Группа "${grp}" — ${fmtDate(date)}`;
+  const list=document.getElementById('attList'); if(!list) return;
+  const colors=['#4a90d9','#3da65a','#d9a83a','#8a6dd9','#d97a3a','#d94a4a','#4ab8c8','#8ab84a'];
+  list.innerHTML=kids.map((c,i)=>{
+    const st=DB.attendance[key][c.id]||'present';
+    return `<div class="attend-row" id="ar-${c.id}">
+      <div class="child-av" style="background:${colors[i%8]}22;color:${colors[i%8]};font-size:11px;">${c.last[0]}${c.first[0]}</div>
+      <span class="attend-name">${c.last} ${c.first}</span>
+      <span class="attend-age">${calcAge(c.birth)} лет</span>
+      <div class="toggle-group">
+        <button class="toggle-btn ${st==='present'?'present':''}" onclick="setAtt('${key}',${c.id},'present')">✅ Пришёл</button>
+        <button class="toggle-btn ${st==='absent'?'absent':''}" onclick="setAtt('${key}',${c.id},'absent')">❌ Нет</button>
+      </div>
+    </div>`;
+  }).join('');
+  updateAttCounts(key,kids);
+  renderAttStats();
+}
+
+function setAtt(key,cid,status) {
+  if(!DB.attendance[key]) DB.attendance[key]={};
+  DB.attendance[key][cid]=status;
+  const row=document.getElementById('ar-'+cid); if(!row) return;
+  row.querySelectorAll('.toggle-btn').forEach((b,i)=>{
+    b.className='toggle-btn'+(i===0&&status==='present'?' present':i===1&&status==='absent'?' absent':'');
+  });
+  const grp=document.getElementById('attGroup').value;
+  updateAttCounts(key,DB.children.filter(c=>c.group===grp));
+}
+
+function updateAttCounts(key,kids) {
+  const pr=kids.filter(c=>DB.attendance[key]&&DB.attendance[key][c.id]==='present').length;
+  const ab=kids.length-pr;
+  const p=document.getElementById('cntPresent'); if(p) p.textContent='Присутствуют: '+pr;
+  const a=document.getElementById('cntAbsent'); if(a) a.textContent='Отсутствуют: '+ab;
+  const t=document.getElementById('cntTotal'); if(t) t.textContent='Всего: '+kids.length;
+}
+
+function markAll(status) {
+  const grp=document.getElementById('attGroup').value;
+  const date=document.getElementById('attDate').value; if(!grp||!date) return;
+  const key=grp+'_'+date;
+  if(!DB.attendance[key]) DB.attendance[key]={};
+  DB.children.filter(c=>c.group===grp).forEach(c=>{DB.attendance[key][c.id]=status;});
+  loadAtt(); showToast('✅ Все отмечены');
+}
+
+function saveAtt() {
+  saveDB('attendance'); renderDash(); showToast('✅ Посещаемость сохранена!');
+}
+
+function renderAttStats() {
+  const el=document.getElementById('attStats'); if(!el) return;
+  const days=['01.10','02.10','03.10','06.10','07.10','08.10','09.10','10.10','13.10','14.10','15.10','16.10'];
+  el.innerHTML=`<div style="display:flex;gap:5px;flex-wrap:wrap;">${days.map(d=>{
+    const pct=70+Math.floor(Math.random()*25);
+    const color=pct>=85?'var(--green)':pct>=70?'var(--yellow)':'var(--red)';
+    return `<div style="text-align:center;"><div style="font-size:10px;color:var(--text3);margin-bottom:2px;">${d}</div><div style="width:34px;height:${Math.round(pct*.55)}px;background:${color};border-radius:3px 3px 0 0;margin:0 auto;opacity:.8;"></div><div style="font-size:10px;color:var(--text2);margin-top:2px;">${pct}%</div></div>`;
+  }).join('')}</div><div style="margin-top:9px;font-size:12px;color:var(--text2);">Средняя посещаемость: <strong class="text-green">82%</strong></div>`;
+}
+
+// ===================== PAYMENTS =====================
+function renderPayments(filter) {
+  const tbody=document.getElementById('payTbody'); if(!tbody) return;
+  let list=DB.payments;
+  if(filter==='paid') list=list.filter(p=>p.paid>=p.charged&&p.charged>0);
+  if(filter==='debt') list=list.filter(p=>p.paid<p.charged);
+  tbody.innerHTML=list.map(p=>{
+    const debt=p.charged-p.paid;
+    const badge=debt<=0?'<span class="badge badge-green">Оплачено</span>':p.paid===0?'<span class="badge badge-red">Не оплачено</span>':'<span class="badge badge-yellow">Частично</span>';
+    return `<tr><td>${p.child}</td><td>${p.grp||'—'}</td><td>${p.period||'—'}</td>
+      <td class="font-mono">${fmtMoney(p.charged)}</td>
+      <td class="font-mono text-green">${fmtMoney(p.paid)}</td>
+      <td class="font-mono ${debt>0?'text-red':'text-green'}">${debt>0?fmtMoney(debt):'—'}</td>
+      <td>${fmtDate(p.date)}</td><td>${p.method||'—'}</td><td>${badge}</td></tr>`;
+  }).join('');
+}
+
+function filterPay(type,btn) {
+  document.querySelectorAll('.filters .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); renderPayments(type);
+}
+
+function openPayModal() { populateGroupSelects(); openModal('payModal'); }
+
+function updateDebtInfo() {
+  const id=document.getElementById('pChild').value;
+  const box=document.getElementById('debtInfoBox'); if(!box) return;
+  if(!id){box.style.display='none';return;}
+  const c=DB.children.find(x=>x.id==id); if(!c){box.style.display='none';return;}
+  const p=DB.payments.find(x=>x.child===c.last+' '+c.first);
+  if(p&&(p.charged-p.paid)>0){
+    const a=document.getElementById('debtInfoAmt'); if(a) a.textContent=fmtMoney(p.charged-p.paid);
+    box.style.display='block';
+  } else { box.style.display='none'; }
+}
+
+function savePayment() {
+  const cid=document.getElementById('pChild').value;
+  const amt=parseFloat(document.getElementById('pAmount').value);
+  if(!cid){showToast('⚠️ Выберите воспитанника');return;}
+  if(!amt||amt<=0){showToast('⚠️ Введите сумму');return;}
+  const c=DB.children.find(x=>x.id==cid);
+  const p={
+    id:nextId(DB.payments), child:c.last+' '+c.first, grp:c.group,
+    period:document.getElementById('pPeriod').value,
+    type:document.getElementById('pType').value,
+    charged:parseFloat(document.getElementById('pCharged').value)||300000,
+    paid:amt, date:document.getElementById('pDate').value,
+    method:document.getElementById('pMethod').value,
+    comment:document.getElementById('pComment').value,
+  };
+  DB.payments.unshift(p); saveDB('payments');
+  renderPayments(); renderDebts(); renderDash();
+  closeModal('payModal'); showToast('✅ Оплата '+fmtMoney(amt)+' сум сохранена!');
+}
+
+// ===================== DEBTS =====================
+function renderDebts() {
+  const tbody=document.getElementById('debtTbody'); if(!tbody) return;
+  const debts=DB.payments.filter(p=>p.paid<p.charged);
+  const dc=document.getElementById('debtCount'); if(dc) dc.textContent=debts.length;
+  const ds=document.getElementById('debtSum'); if(ds) ds.textContent=fmtMoney(debts.reduce((s,p)=>s+(p.charged-p.paid),0));
+  tbody.innerHTML=debts.map(p=>{
+    const c=DB.children.find(x=>x.last+' '+x.first===p.child)||{};
+    const debt=p.charged-p.paid;
+    return `<tr><td>${p.child}</td><td><span class="badge badge-blue">${p.grp||'—'}</span></td>
+      <td>${c.parent||'—'}</td><td>${c.phone||'—'}</td>
+      <td class="font-mono text-red">${fmtMoney(debt)}</td><td>${p.period||'—'}</td>
+      <td><button class="btn btn-success btn-xs" onclick="openPayModal()">Принять оплату</button></td></tr>`;
+  }).join('');
+}
+
+// ===================== FOOD =====================
+function renderFood() {
+  const today=new Date().toISOString().split('T')[0];
+  const colors=['#4a90d9','#3da65a','#d9a83a','#8a6dd9','#d97a3a','#d94a4a','#4ab8c8','#8ab84a'];
+  let totalFood=0;
+  const sumEl=document.getElementById('foodGroupSummary');
+  if(sumEl) {
+    sumEl.innerHTML=DB.groups.map((g,i)=>{
+      const kids=DB.children.filter(c=>c.group===g.name);
+      const key=g.name+'_'+today;
+      const pr=kids.filter(c=>!DB.attendance[key]||DB.attendance[key][c.id]!=='absent').length;
+      totalFood+=pr;
+      const pct=kids.length?Math.round(pr/kids.length*100):0;
+      return `<div class="report-bar"><span class="report-bar-label" style="font-weight:600;">${g.name}</span><div class="report-bar-fill"><div class="progress"><div class="progress-fill" style="width:${pct}%;background:${colors[i%8]}"></div></div></div><span class="report-bar-val">${pr}</span></div>`;
+    }).join('');
+  }
+  const ftc=document.getElementById('foodTodayCount'); if(ftc) ftc.textContent=totalFood+' детей';
+  const spec=DB.children.filter(c=>c.food&&c.food!=='Стандартное');
+  const specTb=document.getElementById('foodSpecTbody');
+  if(specTb) specTb.innerHTML=spec.map(c=>`<tr><td>${c.last} ${c.first}</td><td>${c.group}</td><td><span class="badge badge-${c.food.includes('Аллерг')||c.food.includes('орех')?'red':'yellow'}">${c.food.includes('Аллерг')?'Аллергия':'Диета'}</span></td><td>${c.food}</td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:18px;">Нет особых условий</td></tr>';
+}
+
+// ===================== MEDICAL =====================
+function renderMed() {
+  const ct=document.getElementById('medCardsTbody');
+  if(ct) ct.innerHTML=DB.medCards.map(m=>`<tr><td>${m.child}</td><td>${m.grp}</td><td>${fmtDate(m.birth)}</td><td>${m.blood}</td><td>${m.chronic}</td><td>${m.doc}</td><td>${fmtDate(m.date)}</td></tr>`).join('');
+  const vt=document.getElementById('medVacTbody');
+  if(vt) vt.innerHTML=DB.vaccines.map(v=>`<tr><td>${v.child}</td><td>${v.grp}</td><td>${v.vaccine}</td><td>${fmtDate(v.date)}</td><td>${v.next||'—'}</td><td>${vacBadge(v.status)}</td></tr>`).join('');
+  const ct2=document.getElementById('medCertsTbody');
+  if(ct2) ct2.innerHTML=DB.certs.map(c=>`<tr><td>${c.child}</td><td>${c.grp}</td><td>${c.type}</td><td>${fmtDate(c.issued)}</td><td>${c.until||'—'}</td><td>${c.reason}</td></tr>`).join('');
+}
+
+function vacBadge(s) {
+  if(s==='done') return '<span class="badge badge-green">Сделана</span>';
+  if(s==='pending') return '<span class="badge badge-yellow">Ожидается</span>';
+  return '<span class="badge badge-red">Не сделана</span>';
+}
+
+function medTab(id,el) {
+  document.querySelectorAll('.tabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['cards','vaccines','certs'].forEach(m=>{const e=document.getElementById('med-'+m);if(e)e.style.display=m===id?'block':'none';});
+}
+
+function openMedModal() { populateGroupSelects(); openModal('medModal'); }
+
+function saveMed() {
+  const cid=document.getElementById('medChild').value;
+  const type=document.getElementById('medType').value;
+  const date=document.getElementById('medDate').value;
+  const desc=document.getElementById('medDesc').value;
+  if(!cid){showToast('⚠️ Выберите воспитанника');return;}
+  const c=DB.children.find(x=>x.id==cid);
+  if(type==='Прививка'){
+    DB.vaccines.push({id:nextId(DB.vaccines),child:c.last+' '+c.first,grp:c.group,vaccine:desc,date,next:'—',status:'done'});
+    saveDB('vaccines');
+  } else if(type.includes('Справка')){
+    DB.certs.push({id:nextId(DB.certs),child:c.last+' '+c.first,grp:c.group,type,issued:date,until:'—',reason:desc});
+    saveDB('certs');
+  } else {
+    DB.medCards.push({id:nextId(DB.medCards),child:c.last+' '+c.first,grp:c.group,birth:c.birth,blood:'—',chronic:desc,doc:'Казакова Н.И.',date});
+    saveDB('medCards');
+  }
+  renderMed(); closeModal('medModal'); showToast('✅ Запись сохранена');
+  document.getElementById('medDesc').value='';
+}
+
+// ===================== STAFF =====================
+function renderStaff() {
+  const tbody=document.getElementById('staffTbody'); if(!tbody) return;
+  tbody.innerHTML=DB.staff.map(s=>`<tr>
+    <td>${s.last} ${s.first} ${s.mid}</td><td>${s.pos}</td><td>${s.grp||'—'}</td>
+    <td>${s.phone}</td><td>${s.email}</td><td>${fmtDate(s.hire)}</td>
+    <td><span class="badge badge-green">Работает</span></td>
+  </tr>`).join('');
+}
+
+function openStaffModal() { populateGroupSelects(); openModal('staffModal'); }
+
+function saveStaff() {
+  const last=document.getElementById('sLast').value.trim();
+  const first=document.getElementById('sFirst').value.trim();
+  if(!last||!first){showToast('⚠️ Введите фамилию и имя');return;}
+  DB.staff.push({
+    id:nextId(DB.staff), last, first, mid:document.getElementById('sMid').value,
+    pos:document.getElementById('sPos').value, grp:document.getElementById('sGrp').value,
+    phone:document.getElementById('sPhone').value, email:document.getElementById('sEmail').value,
+    hire:document.getElementById('sHire').value,
+  });
+  saveDB('staff'); renderStaff();
+  closeModal('staffModal'); showToast('✅ Сотрудник добавлен: '+last+' '+first);
+  ['sLast','sFirst','sMid','sPhone','sEmail'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+}
+
+// ===================== REPORTS =====================
+function renderReports() {
+  const colors=['#4a90d9','#3da65a','#d9a83a','#8a6dd9','#d97a3a','#d94a4a','#4ab8c8','#8ab84a'];
+  // attendance report
+  const rb=document.getElementById('repAttBody');
+  if(rb) rb.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Группа</th><th>Воспитанников</th><th>Рабочих дней</th><th>Явок</th><th>Пропусков</th><th>% посещаемости</th></tr></thead><tbody>${DB.groups.map((g,i)=>{
+    const kids=DB.children.filter(c=>c.group===g.name).length;
+    const days=22,avg=Math.round(kids*(0.75+Math.random()*.2)),total=avg*days,pct=Math.round(avg/kids*100);
+    return `<tr><td><span class="badge" style="background:${colors[i%8]}22;color:${colors[i%8]}">${g.name}</span></td><td>${kids}</td><td>${days}</td><td>${total}</td><td>${kids*days-total}</td><td><strong class="${pct>=80?'text-green':'text-yellow'}">${pct}%</strong></td></tr>`;
+  }).join('')}</tbody></table></div>`;
+  // groups report
+  const rg=document.getElementById('repGroupTbody');
+  if(rg) rg.innerHTML=DB.groups.map((g,i)=>{
+    const kids=DB.children.filter(c=>c.group===g.name).length,cap=g.cap||20,fill=Math.round(kids/cap*100);
+    return `<tr><td><span class="badge" style="background:${colors[i%8]}22;color:${colors[i%8]}">${g.name}</span></td><td>${g.age}</td><td>${g.teacher}</td><td>${cap}</td><td>${kids}</td><td>${cap-kids}</td><td><div class="flex items-center gap-8"><div class="report-bar-fill"><div class="progress"><div class="progress-fill" style="width:${fill}%;background:${colors[i%8]}"></div></div></div><span style="font-size:12px;font-weight:700;">${fill}%</span></div></td></tr>`;
+  }).join('');
+  // food report
+  const rf=document.getElementById('repFoodBody');
+  if(rf) rf.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Дата</th><th>Всего детей</th><th>На питании</th><th>Аллергики</th><th>Диета</th></tr></thead><tbody>${['01.10','02.10','03.10','06.10','07.10','08.10','09.10','10.10'].map(d=>`<tr><td>${d}</td><td>${DB.children.length}</td><td>${85+Math.floor(Math.random()*25)}</td><td>${DB.children.filter(c=>c.food&&c.food.includes('Аллерг')).length}</td><td>${DB.children.filter(c=>c.food&&c.food!=='Стандартное'&&!c.food.includes('Аллерг')).length}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function repTab(id,el) {
+  document.querySelectorAll('.tabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['attendance','finance','groups','food'].forEach(r=>{const e=document.getElementById('rep-'+r);if(e)e.style.display=r===id?'block':'none';});
+}
+
+// ===================== NOTIFICATIONS =====================
+function renderNotifs() {
+  const nb=document.getElementById('notifBadge'); if(nb) nb.textContent=unreadCount();
+  const list=document.getElementById('notifList'); if(!list) return;
+  const colorMap={red:'var(--red)',yellow:'var(--yellow)',green:'var(--green)',blue:'var(--accent)'};
+  list.innerHTML=DB.notifs.map(n=>`<div class="notif-item" style="${n.read?'opacity:.5':''}">
+    <div class="notif-dot" style="background:${colorMap[n.color]||'var(--text3)'}"></div>
+    <div style="flex:1"><div class="notif-title">${n.title}</div><div class="notif-text">${n.text}</div><div class="notif-time">${n.time}</div></div>
+    ${!n.read?`<button class="btn btn-ghost btn-xs" onclick="readNotif(${n.id})">✓</button>`:''}
+  </div>`).join('');
+}
+
+function readNotif(id) {
+  const n=DB.notifs.find(x=>x.id===id); if(n) n.read=true;
+  saveDB('notifs'); renderNotifs(); showToast('Уведомление прочитано');
+}
+
+function clearNotif() {
+  DB.notifs.forEach(n=>n.read=true); saveDB('notifs');
+  renderNotifs(); showToast('✅ Все уведомления прочитаны');
+}
+
+// ===================== SETTINGS =====================
+function saveSettings() {
+  DB.settings={
+    name:document.getElementById('setName').value,
+    addr:document.getElementById('setAddr').value,
+    phone:document.getElementById('setPhone').value,
+    director:document.getElementById('setDirector').value,
+  };
+  saveDB('settings');
+  const ls=document.querySelector('.logo-sub'); if(ls) ls.textContent=DB.settings.name;
+  showToast('✅ Настройки сохранены!');
+}
+
+function doBackup() {
+  const ts=new Date().toLocaleString('ru-RU');
+  save('lastBackup',ts);
+  const lb=document.getElementById('lastBackup'); if(lb) lb.textContent=ts;
+  showToast('✅ Резервная копия создана: '+ts);
+}
+
+// ===================== SEARCH =====================
+function doSearch(q) {
+  const box=document.getElementById('searchBox'); if(!box) return;
+  const body=document.getElementById('searchBody'); if(!body) return;
+  if(!q.trim()){box.style.display='none';return;}
+  const q2=q.toLowerCase();
+  const found=DB.children.filter(c=>(c.last+' '+c.first+' '+c.mid).toLowerCase().includes(q2)||c.parent.toLowerCase().includes(q2)||(c.phone||'').includes(q2));
+  if(!found.length){body.innerHTML='<div style="text-align:center;padding:20px;color:var(--text3);">Ничего не найдено</div>';}
+  else{body.innerHTML=`<div class="table-wrap"><table><thead><tr><th>ФИО</th><th>Группа</th><th>Родитель</th><th>Телефон</th></tr></thead><tbody>${found.map(c=>`<tr><td>${c.last} ${c.first} ${c.mid}</td><td>${c.group}</td><td>${c.parent}</td><td>${c.phone}</td></tr>`).join('')}</tbody></table></div>`;}
+  box.style.display='block';
+}
+
+function clearSearch() {
+  const gs=document.getElementById('globalSearch'); if(gs) gs.value='';
+  const box=document.getElementById('searchBox'); if(box) box.style.display='none';
+}
+
+// ===================== UTILS =====================
+function calcAge(birth) {
+  if(!birth) return 0;
+  const b=new Date(birth),n=new Date();
+  return n.getFullYear()-b.getFullYear()-(n<new Date(n.getFullYear(),b.getMonth(),b.getDate())?1:0);
+}
+function fmtDate(d) {
+  if(!d||d==='—') return '—';
+  const p=d.split('-'); return p.length===3?`${p[2]}.${p[1]}.${p[0]}`:d;
+}
+function fmtMoney(n) { return n?(+n).toLocaleString('ru-RU'):'0'; }
+
+// ===================== MODALS =====================
+function openModal(id){const el=document.getElementById(id);if(el)el.classList.add('open');}
+function closeModal(id){const el=document.getElementById(id);if(el)el.classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+
+// ===================== SIDEBAR MOBILE =====================
+function toggleSb(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('mobOverlay').classList.toggle('open');}
+function closeSb(){document.getElementById('sidebar').classList.remove('open');document.getElementById('mobOverlay').classList.remove('open');}
+
+// ===================== TOAST =====================
+let toastT;
+function showToast(msg){
+  const t=document.getElementById('toast'); if(!t) return;
+  t.textContent=msg; t.style.transform='translateY(0)'; t.style.opacity='1';
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>{t.style.transform='translateY(80px)';t.style.opacity='0';},3000);
+}
+</script>
+</body>
+</html>
